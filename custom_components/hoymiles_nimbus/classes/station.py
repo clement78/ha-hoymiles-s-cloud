@@ -4,9 +4,11 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class Station:
-    def __init__(self, station_id, name):
+    def __init__(self, station_id, name, customer_id=None, customer_name=None):
         self.station_id = station_id
         self.name = name
+        self.customer_id = customer_id
+        self.customer_name = customer_name
         self.microinverters = []  # List of Microinverter objects
         self.dtus = []  # List of DTU info dictionaries
 
@@ -55,4 +57,5 @@ class Station:
         return None
     
     def __repr__(self):
-        return f"Station(id={self.station_id}, name={self.name}, microinverters={len(self.microinverters)})"
+        customer = f", customer={self.customer_name}" if self.customer_name else ""
+        return f"Station(id={self.station_id}, name={self.name}{customer}, microinverters={len(self.microinverters)})"

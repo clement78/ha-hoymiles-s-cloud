@@ -3,10 +3,10 @@
     "step": {
       "user": {
         "title": "Hoymiles Nimbus",
-        "description": "Set up your Hoymiles Nimbus integration to monitor your solar system.",
+        "description": "Set up your Hoymiles Nimbus integration. Installer accounts managing multiple customers are automatically detected — all customer stations will appear prefixed with [Customer Name].",
         "data": {
           "username": "Username",
-          "password": "Password", 
+          "password": "Password",
           "base_url": "Base URL"
         }
       }
@@ -24,7 +24,7 @@
     "step": {
       "init": {
         "title": "Hoymiles Nimbus Options",
-        "description": "Update your Hoymiles Nimbus configuration.",
+        "description": "Update your Hoymiles Nimbus configuration. Installer account status is re-detected automatically on save.",
         "data": {
           "username": "Username",
           "password": "Password",
@@ -34,7 +34,7 @@
     },
     "error": {
       "cannot_connect": "Failed to connect to Hoymiles S-Cloud",
-      "invalid_auth": "Invalid username or password", 
+      "invalid_auth": "Invalid username or password",
       "unknown": "Unexpected error occurred"
     }
   }

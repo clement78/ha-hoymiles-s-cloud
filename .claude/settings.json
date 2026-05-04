@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout *)",
+      "Bash(python3 -c ' *)",
+      "PowerShell(Get-Command py -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command python3 -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command python -ErrorAction SilentlyContinue)",
+      "PowerShell(& \"C:\\\\Users\\\\ClementLuy\\\\AppData\\\\Local\\\\Microsoft\\\\WindowsApps\\\\python3.exe\" -c \"import ast; files=['custom_components/hoymiles_nimbus/hoymiles_client.py','custom_components/hoymiles_nimbus/sensor.py','custom_components/hoymiles_nimbus/binary_sensor.py','custom_components/hoymiles_nimbus/number.py','custom_components/hoymiles_nimbus/config_flow.py','custom_components/hoymiles_nimbus/device_registry.py','custom_components/hoymiles_nimbus/classes/station.py']; [ast.parse\\(open\\(f\\).read\\(\\)\\) or print\\('OK:', f\\) for f in files]; print\\('All clean.'\\)\" 2>&1)",
+      "Bash(Get-ChildItem -Path 'c:\\\\Git-Clone\\\\Holymiles-Community\\\\ha-hoymiles-s-cloud' -Recurse -File -Include '*.md', '*.txt')",
+      "Bash(Select-Object FullName)"
+    ]
+  }
+}

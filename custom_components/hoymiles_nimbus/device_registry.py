@@ -4,20 +4,33 @@
 Centralized device registry helper for consistent device creation across components.
 """
 
-def create_station_device_info(station_id: str, station_name: str = "Unknown") -> dict:
+
+def create_station_device_info(
+    station_id: str,
+    station_name: str = "Unknown",
+    customer_name: str = None,
+) -> dict:
     """
     Create consistent device info for a Hoymiles station.
-    
+
+    For installer accounts, customer_name is prefixed in brackets so stations
+    from different customers are clearly distinguishable in the HA UI.
+
     Args:
         station_id: The station ID from the API
-        station_name: The friendly name of the station (defaults to "Unknown")
-        
+        station_name: The friendly name of the station
+        customer_name: Customer name (installer accounts only, defaults to None)
+
     Returns:
         Dict containing device info with consistent identifiers and naming
     """
-    name = f"Hoymiles Station {station_name}"
+    if customer_name:
+        name = f"[{customer_name}] {station_name}"
+    else:
+        name = f"Hoymiles Station {station_name}"
+
     identifier = f"hoymiles_station_{station_id}"
-    
+
     return {
         "identifiers": {(identifier,)},
         "name": name,
@@ -29,11 +42,11 @@ def create_station_device_info(station_id: str, station_name: str = "Unknown") -
 def create_module_device_info(module_id: str, station_device_identifier: str) -> dict:
     """
     Create consistent device info for a solar module.
-    
+
     Args:
         module_id: The module ID from the API
         station_device_identifier: The parent station device identifier
-        
+
     Returns:
         Dict containing device info for the module linked to its station
     """

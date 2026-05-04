@@ -40,14 +40,15 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
             password=data["password"],
             base_url=data.get("base_url", "https://neapi.hoymiles.com/"),
         )
-        
-        # Test the connection
+
         await hass.async_add_executor_job(client.login)
-        
-        # Return info that you want to store in the config entry.
-        return {"title": "Hoymiles Nimbus"}
+
+        # Auto-detect installer account by probing the customer endpoint
+        is_installer = await hass.async_add_executor_job(client.is_installer_account)
+
+        title = "Hoymiles Nimbus (Installer)" if is_installer else "Hoymiles Nimbus"
+        return {"title": title, "is_installer": is_installer}
     except Exception as ex:
-        # You can be more specific about different types of connection errors
         if "401" in str(ex) or "authentication" in str(ex).lower():
             raise InvalidAuth from ex
         else:
@@ -56,7 +57,7 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
 
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Hoymiles S-Cloud."""
-    
+
     VERSION = 1
 
     async def async_step_user(
@@ -64,7 +65,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> FlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
-        
+
         if user_input is not None:
             try:
                 info = await validate_input(self.hass, user_input)
@@ -72,11 +73,12 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
             except InvalidAuth:
                 errors["base"] = "invalid_auth"
-            except Exception:  # pylint: disable=broad-except
+            except Exception:
                 _LOGGER.exception("Unexpected exception")
                 errors["base"] = "unknown"
             else:
-                return self.async_create_entry(title=info["title"], data=user_input)
+                data = {**user_input, "is_installer": info.get("is_installer", False)}
+                return self.async_create_entry(title=info["title"], data=data)
 
         return self.async_show_form(
             step_id="user", data_schema=STEP_USER_DATA_SCHEMA, errors=errors
@@ -102,10 +104,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         """Manage the options."""
         if user_input is not None:
             try:
-                await validate_input(self.hass, user_input)
-                # Update the config entry with new data
+                info = await validate_input(self.hass, user_input)
+                updated_data = {**user_input, "is_installer": info.get("is_installer", False)}
                 self.hass.config_entries.async_update_entry(
-                    self.config_entry, data=user_input
+                    self.config_entry, data=updated_data
                 )
                 return self.async_create_entry(title="", data={})
             except CannotConnect:
@@ -118,7 +120,6 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         else:
             errors = {}
 
-        # Pre-fill the form with existing values
         current_data = self.config_entry.data
         options_schema = vol.Schema({
             vol.Required("username", default=current_data.get("username", "")): str,

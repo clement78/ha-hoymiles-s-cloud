@@ -6,9 +6,8 @@
   "issue_tracker": "https://github.com/wil-lem/ha-hoymiles-s-cloud/issues",
   "dependencies": [],
   "codeowners": ["@wil-lem"],
-  "requirements": ["requests>=2.25.0", "cachetools>=4.2.0", "PyYAML>=6.0"],
+  "requirements": ["requests>=2.25.0", "cachetools>=4.2.0"],
   "iot_class": "cloud_polling",
   "config_flow": true,
-  "integration_type": "device",
-  "icon": "mdi:solar-panel"
+  "integration_type": "device"
 }

@@ -1,16 +1,11 @@
 import logging
 from datetime import datetime, timedelta
 from homeassistant.components.number import NumberEntity
-from homeassistant.const import CONF_SCAN_INTERVAL
-from .hoymiles_client import HoymilesClient
 from .device_registry import create_station_device_info
 
 DOMAIN = "hoymiles_nimbus"
 
 _LOGGER = logging.getLogger(__name__)
-
-# Define the throttling interval (5 minutes)
-UPDATE_INTERVAL = timedelta(seconds=30)
 
 SCAN_INTERVAL = timedelta(seconds=30)
 
@@ -21,15 +16,16 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     await hass.async_add_executor_job(client.login)
 
     _LOGGER.debug("[numbers] Fetching stations from Hoymiles S-Cloud...")
-    stations = await hass.async_add_executor_job(client.select_by_page, "station")
+    stations = await hass.async_add_executor_job(client.get_all_stations)
 
     _LOGGER.debug(f"[numbers] Found {len(stations)} stations")
 
     entities = []
     for station in stations:
         station_name = station.get('name', 'Unknown')
+        customer_name = station.get('_customer_name')
         sid = station.get("id")
-        device_info = create_station_device_info(sid, station_name)
+        device_info = create_station_device_info(sid, station_name, customer_name)
         name = device_info["name"]
 
         entities.append(HoymilesMicroInverterLevel(client, name, sid, device_info))
@@ -43,10 +39,10 @@ class HoymilesMicroInverterLevel(NumberEntity):
         self._client = client
         self._sid = sid
         self._attr_name = f"{name} Power Level (%)"
-        self._attr_unique_id = f"hoymiles_{sid}_power_level"
-        self._attr_min_value = 5
-        self._attr_max_value = 100
-        self._attr_step = 1
+        self._attr_unique_id = f"hoymiles_nimbus_{sid}_power_level"
+        self._attr_native_min_value = 5
+        self._attr_native_max_value = 100
+        self._attr_native_step = 1
         self._attr_native_value = 100
         self._attr_device_info = device_info
         self._attr_icon = "mdi:power-socket-eu"
